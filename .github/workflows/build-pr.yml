@@ -26,6 +26,6 @@ jobs:
   build:
     permissions:
       contents: read
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_node_build_common.yml@c50354ba274461b06a13b961d219629d3bb57ae2
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_node_build_common.yml@a60d8929f08d36f4909b19823bb8f81ef0e83b66
     with:
       ref: ${{ github.event.inputs.ref || github.sha }}
