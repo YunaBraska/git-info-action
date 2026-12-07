@@ -25,7 +25,7 @@ jobs:
   release:
     permissions:
       contents: read
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_node_release.yml@a60d8929f08d36f4909b19823bb8f81ef0e83b66
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_node_release.yml@5ab76d719678fe712530c7bf1a31fdf14d468121
     with:
       force: ${{ inputs.force }}
       semver_strategy: ${{ inputs.semver_strategy }}
@@ -36,7 +36,7 @@ jobs:
     if: ${{ needs.release.result == 'success' && needs.release.outputs.release == 'true' }}
     permissions:
       contents: write
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_node_create_github_release.yml@a60d8929f08d36f4909b19823bb8f81ef0e83b66
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_node_create_github_release.yml@5ab76d719678fe712530c7bf1a31fdf14d468121
     with:
       commit_sha: ${{ needs.release.outputs.commit_sha }}
       version: ${{ needs.release.outputs.version }}
