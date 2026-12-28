@@ -32,7 +32,7 @@ variety of programming languages and conventions.
 
   # CONFIGS (Optional)
   with:
-    workDir: '.'
+    work-dir: '.'
     ignore-files: '.java, .groovy, .jar'
     branch-fallback: 'main'
     tag-fallback: '0.0.1'
@@ -67,7 +67,7 @@ variety of programming languages and conventions.
 
 | parameter              | default | description                                                                |
 |------------------------|---------|----------------------------------------------------------------------------|
-| work-dir               | '.'     | Work dir                                                                   |
+| work-dir               | '.'     | Git project directory. Relative paths start at `GITHUB_WORKSPACE`.         |
 | ignore-files           | null    | Regex list to ignore files (comma separated) e.g. '/\.txt$/, /\.doc$/'     |
 | branch-fallback        | 'main'  | Fallback if no branch_default could be found                               |
 | tag-fallback           | null    | Fallback if no tag could be found                                          |

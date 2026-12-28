@@ -2,7 +2,7 @@ name: "Git Info Action"
 description: "Git insights such as latest branch & commit & tag information, ticket number detection, breaking changes..."
 inputs:
   work-dir:
-    description: "work dir"
+    description: "Git project directory. Relative paths start at the GitHub workspace."
     required: false
     default: "."
   ignore-files:

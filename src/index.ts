@@ -1,5 +1,6 @@
 //https://github.com/actions/toolkit/tree/main/packages/
 import {PathOrFileDescriptor} from "fs";
+import path from "path";
 import {
     CHANGE_TYPES,
     cmd,
@@ -58,7 +59,9 @@ const fileEndingsMap = new Map<string, string[]>(
 
 if (require.main === module) {
     try {
-        let workDir = core.getInput('work-dir');
+        const workspace = process.env.GITHUB_WORKSPACE;
+        const baseDir = workspace && fs.existsSync(workspace) ? workspace : process.cwd();
+        const workDir = path.resolve(baseDir, core.getInput('work-dir'));
         let ignoreFilesStr = core.getInput('ignore-files') || null;
         let branchFallback = core.getInput('branch-fallback') || null;
         let tagFallback = core.getInput('tag-fallback') || null;
@@ -68,10 +71,6 @@ if (require.main === module) {
         let commitMsgWithFooter = core.getInput('commit-msg-with-footer') || null;
         let maxChangeLogLength = core.getInput('max-changelog-length') || null;
         let nullToEmpty = core.getInput('null-to-empty') || null;
-        let workspace = process.env['GITHUB_WORKSPACE']?.toString() || null;
-        if (!workDir || workDir === ".") {
-            workDir = getWorkingDirectory(workspace);
-        }
         let ignoreFiles = isEmpty(ignoreFilesStr) ? new Set<string>() : ignoreFilesStr.split(',');
         let result = run(
             github.context,
@@ -132,7 +131,7 @@ function run(
     result.set('has_breaking_changes', false);
     result.set("commit_types", "");
     result.set("commit_scopes", "");
-    addContext(result, context);
+    addContext(result, context, workDir.toString());
 
     cmd(workDir, 'git fetch --all --tags --depth=100');
     result.set('is_git_repo', !isEmpty(cmd(workDir, 'git rev-parse --is-inside-work-tree', 'git rev-parse --git-dir')));
@@ -302,10 +301,6 @@ function getDefaultBranch(workDir: PathOrFileDescriptor, fallback: string): stri
     result = isEmpty(result) ? deleteBranchPrefix(cmd(workDir, 'git symbolic-ref HEAD')) : result;
     result = !isEmpty(result) && result != null ? result.trim() : result;
     return isEmpty(result) || result == null ? fallback : result;
-}
-
-function getWorkingDirectory(workspace: string | undefined | null): PathOrFileDescriptor {
-    return workspace && fs.existsSync(workspace) ? workspace : process.cwd();
 }
 
 module.exports = {run};

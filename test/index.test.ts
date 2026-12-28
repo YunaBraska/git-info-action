@@ -6,7 +6,7 @@ import {CHANGE_TYPES, cmd, cmdLog, deleteBranchPrefix, isEmpty, LINE_SEPARATOR} 
 
 const main = require('../src/index');
 
-let workDir: PathOrFileDescriptor;
+let workDir: string;
 
 const context = {
     payload: {
@@ -65,13 +65,11 @@ const context = {
 };
 
 beforeEach(() => {
-    workDir = path.join(os.tmpdir(), 'git_info_action_test');
-    removeDir(workDir);
-    fs.mkdirSync(workDir);
+    workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'git-info-test-'));
 });
 
 afterEach(() => {
-    removeDir(workDir);
+    fs.rmSync(workDir, {recursive: true, force: true, maxRetries: 10});
 });
 
 test('Test isEmpty', () => {
@@ -494,20 +492,4 @@ function setupGit(workDir: PathOrFileDescriptor) {
     cmd(workDir, 'git config --file .git/config user.email "kira@yuna.berlin"');
     cmd(workDir, 'git config --file .git/config user.name "Kira"');
     console.log('is_git_repo' + cmd(workDir, 'git rev-parse --is-inside-work-tree', 'git rev-parse --git-dir'));
-}
-
-function removeDir(folderPath: PathOrFileDescriptor) {
-    if (fs.existsSync(folderPath.toString())) {
-        fs.readdirSync(folderPath.toString()).forEach((file, index) => {
-            const curPath = path.join(folderPath.toString(), file);
-            if (fs.lstatSync(curPath).isDirectory()) {
-                // recurse
-                removeDir(curPath);
-            } else {
-                // delete file
-                fs.unlinkSync(curPath);
-            }
-        });
-        fs.rmdirSync(folderPath.toString());
-    }
 }

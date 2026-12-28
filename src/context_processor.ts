@@ -2,7 +2,7 @@ import {ResultType} from './common_processing';
 import path from "path";
 import os from "os";
 
-export function addContext(result: Map<string, ResultType>, context: any) {
+export function addContext(result: Map<string, ResultType>, context: any, workDir: string) {
     //PAYLOAD
     result.set('context_ref', context?.payload?.ref || context?.ref || null)
     result.set('context_workflow_file', context?.payload?.workflow || null)
@@ -31,7 +31,7 @@ export function addContext(result: Map<string, ResultType>, context: any) {
     result.set('repo_visibility', context?.payload?.repository?.visibility || 'unknown')
     result.set('repo_default_branch', context?.payload?.repository?.default_branch || null)
     result.set('repo_language', context?.payload?.repository?.language || null)
-    result.set('repo_name', context?.payload?.repository?.name || path.basename(process.cwd()))
+    result.set('repo_name', context?.payload?.repository?.name || path.basename(workDir))
     result.set('repo_created_at', context?.payload?.repository?.created_at || null)
     result.set('repo_updated_at', context?.payload?.repository?.updated_at || null)
     result.set('repo_html_url', context?.payload?.repository?.html_url || null)
