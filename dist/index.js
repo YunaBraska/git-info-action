@@ -10,7 +10,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.updateBadges = void 0;
 const fs_1 = __nccwpck_require__(7147);
 const common_processing_1 = __nccwpck_require__(3040);
-const REGEX_BADGE_GENERIC = /!\[c_(.*?)]\s*\(.*\/badge\/(.*?)(\?.*?)?\)/mg;
+const REGEX_BADGE_GENERIC = /!\[c_([^\]\r\n]+)]\s*\([^\s)]*?\/badge\/([^?)\r\n]+)(?:\?[^)\r\n]*)?\)/g;
 const brightgreen = '4c1';
 const green = '97CA00';
 const yellowgreen = 'a4a61d';
@@ -115,7 +115,7 @@ function setColor(key, val, color) {
     return color;
 }
 function updateBadges(result, workDir, deep) {
-    (0, common_processing_1.listFiles)(workDir, deep, '.*\\.(md|markdown|mdown|mkd|mdwn|mdtext|mdtxt)', [], 0).forEach(file => {
+    (0, common_processing_1.listFiles)(workDir, deep, '.*\\.(md|markdown|mdown|mkd|mdwn|mdtext|mdtxt)$', [], 0).forEach(file => {
         const fileContentOrg = (0, fs_1.readFileSync)(file, 'utf-8');
         let content = (0, common_processing_1.str)(fileContentOrg);
         content = content.replace(REGEX_BADGE_GENERIC, (match, key, link) => {
@@ -149,11 +149,11 @@ function updateLink(file, key, value, match, link) {
         // Replace the link with the new value
         if (match.toLowerCase().includes('shields.io')) {
             console.debug(`Updated [shields.io] key [${key}] file [${file}]`);
-            return match.replace(link, `${key}-${value}-${color}`);
+            return match.replace(`/badge/${link}`, `/badge/${key}-${value}-${color}`);
         }
         else if (match.toLowerCase().includes('badgen.net')) {
             console.debug(`Updated [badgen.net] key [${key}] file [${file}]`);
-            return match.replace(link, `${key}/${value}/${color}`);
+            return match.replace(`/badge/${link}`, `/badge/${key}/${value}/${color}`);
         }
     }
     return match;
@@ -425,9 +425,9 @@ function listFiles(dir, deep, filter, resultList, deep_current) {
     const files = fs.readdirSync(dir.toString(), { withFileTypes: true });
     for (const file of files) {
         if (file.isDirectory()) {
-            listFiles(path_1.default.join(dir.toString(), file.name), deep, filter, resultList, deep_current++);
+            listFiles(path_1.default.join(dir.toString(), file.name), deep, filter, resultList, deep_current + 1);
         }
-        else if (!filter || new RegExp(filter).test(file.name)) {
+        else if (file.isFile() && (!filter || new RegExp(filter).test(file.name))) {
             resultList.push(path_1.default.join(dir.toString(), file.name));
         }
     }
@@ -450,7 +450,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.addContext = void 0;
 const path_1 = __importDefault(__nccwpck_require__(1017));
 const os_1 = __importDefault(__nccwpck_require__(2037));
-function addContext(result, context) {
+function addContext(result, context, workDir) {
     var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, _33, _34, _35;
     //PAYLOAD
     result.set('context_ref', ((_a = context === null || context === void 0 ? void 0 : context.payload) === null || _a === void 0 ? void 0 : _a.ref) || (context === null || context === void 0 ? void 0 : context.ref) || null);
@@ -478,7 +478,7 @@ function addContext(result, context) {
     result.set('repo_visibility', ((_3 = (_2 = context === null || context === void 0 ? void 0 : context.payload) === null || _2 === void 0 ? void 0 : _2.repository) === null || _3 === void 0 ? void 0 : _3.visibility) || 'unknown');
     result.set('repo_default_branch', ((_5 = (_4 = context === null || context === void 0 ? void 0 : context.payload) === null || _4 === void 0 ? void 0 : _4.repository) === null || _5 === void 0 ? void 0 : _5.default_branch) || null);
     result.set('repo_language', ((_7 = (_6 = context === null || context === void 0 ? void 0 : context.payload) === null || _6 === void 0 ? void 0 : _6.repository) === null || _7 === void 0 ? void 0 : _7.language) || null);
-    result.set('repo_name', ((_9 = (_8 = context === null || context === void 0 ? void 0 : context.payload) === null || _8 === void 0 ? void 0 : _8.repository) === null || _9 === void 0 ? void 0 : _9.name) || path_1.default.basename(process.cwd()));
+    result.set('repo_name', ((_9 = (_8 = context === null || context === void 0 ? void 0 : context.payload) === null || _8 === void 0 ? void 0 : _8.repository) === null || _9 === void 0 ? void 0 : _9.name) || path_1.default.basename(workDir));
     result.set('repo_created_at', ((_11 = (_10 = context === null || context === void 0 ? void 0 : context.payload) === null || _10 === void 0 ? void 0 : _10.repository) === null || _11 === void 0 ? void 0 : _11.created_at) || null);
     result.set('repo_updated_at', ((_13 = (_12 = context === null || context === void 0 ? void 0 : context.payload) === null || _12 === void 0 ? void 0 : _12.repository) === null || _13 === void 0 ? void 0 : _13.updated_at) || null);
     result.set('repo_html_url', ((_15 = (_14 = context === null || context === void 0 ? void 0 : context.payload) === null || _14 === void 0 ? void 0 : _14.repository) === null || _15 === void 0 ? void 0 : _15.html_url) || null);
@@ -496,12 +496,15 @@ exports.addContext = addContext;
 /***/ }),
 
 /***/ 4822:
-/***/ ((module, exports, __nccwpck_require__) => {
+/***/ (function(module, exports, __nccwpck_require__) {
 
 "use strict";
 
-var _a;
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", ({ value: true }));
+const path_1 = __importDefault(__nccwpck_require__(1017));
 const common_processing_1 = __nccwpck_require__(3040);
 const context_processor_1 = __nccwpck_require__(4117);
 const badges_shield_updater_1 = __nccwpck_require__(4909);
@@ -540,7 +543,9 @@ const fileEndingsMap = new Map([["js", [".js", ".mjs", ".cjs"]],
 ]);
 if (require.main === require.cache[eval('__filename')]) {
     try {
-        let workDir = core.getInput('work-dir');
+        const workspace = process.env.GITHUB_WORKSPACE;
+        const baseDir = workspace && fs.existsSync(workspace) ? workspace : process.cwd();
+        const workDir = path_1.default.resolve(baseDir, core.getInput('work-dir'));
         let ignoreFilesStr = core.getInput('ignore-files') || null;
         let branchFallback = core.getInput('branch-fallback') || null;
         let tagFallback = core.getInput('tag-fallback') || null;
@@ -550,10 +555,6 @@ if (require.main === require.cache[eval('__filename')]) {
         let commitMsgWithFooter = core.getInput('commit-msg-with-footer') || null;
         let maxChangeLogLength = core.getInput('max-changelog-length') || null;
         let nullToEmpty = core.getInput('null-to-empty') || null;
-        let workspace = ((_a = process.env['GITHUB_WORKSPACE']) === null || _a === void 0 ? void 0 : _a.toString()) || null;
-        if (!workDir || workDir === ".") {
-            workDir = getWorkingDirectory(workspace);
-        }
         let ignoreFiles = (0, common_processing_1.isEmpty)(ignoreFilesStr) ? new Set() : ignoreFilesStr.split(',');
         let result = run(github.context, workDir, ignoreFiles, branchFallback, tagFallback, !(0, common_processing_1.isEmpty)(tagMatchPattern) ? tagMatchPattern : "", !(0, common_processing_1.isEmpty)(fallbackCommitType) ? fallbackCommitType : "", !(0, common_processing_1.isEmpty)(fallbackCommitScope) ? fallbackCommitScope : "", !(0, common_processing_1.isEmpty)(commitMsgWithFooter) ? commitMsgWithFooter.toLowerCase() === 'true' : false, !(0, common_processing_1.isEmpty)(maxChangeLogLength) ? parseInt(maxChangeLogLength) || -1 : -1, !(0, common_processing_1.isEmpty)(nullToEmpty) ? nullToEmpty.toLowerCase() === 'true' : true);
         result.set('GITHUB_WORKSPACE', workspace || null);
@@ -590,7 +591,7 @@ function run(context, workDir, ignoreFiles, branchFallback, tagFallback, tagMatc
     result.set('has_breaking_changes', false);
     result.set("commit_types", "");
     result.set("commit_scopes", "");
-    (0, context_processor_1.addContext)(result, context);
+    (0, context_processor_1.addContext)(result, context, workDir.toString());
     (0, common_processing_1.cmd)(workDir, 'git fetch --all --tags --depth=100');
     result.set('is_git_repo', !(0, common_processing_1.isEmpty)((0, common_processing_1.cmd)(workDir, 'git rev-parse --is-inside-work-tree', 'git rev-parse --git-dir')));
     result.set('branch', (0, common_processing_1.deleteBranchPrefix)(((_a = context === null || context === void 0 ? void 0 : context.payload) === null || _a === void 0 ? void 0 : _a.ref) || (context === null || context === void 0 ? void 0 : context.ref) || (0, common_processing_1.cmd)(workDir, 'git branch --show-current', 'git branch --show', 'git rev-parse --abbrev-ref HEAD', 'git rev-parse --abbrev-ref --symbolic-full-name @{u}')));
@@ -750,9 +751,6 @@ function getDefaultBranch(workDir, fallback) {
     result = (0, common_processing_1.isEmpty)(result) ? (0, common_processing_1.deleteBranchPrefix)((0, common_processing_1.cmd)(workDir, 'git symbolic-ref HEAD')) : result;
     result = !(0, common_processing_1.isEmpty)(result) && result != null ? result.trim() : result;
     return (0, common_processing_1.isEmpty)(result) || result == null ? fallback : result;
-}
-function getWorkingDirectory(workspace) {
-    return workspace && fs.existsSync(workspace) ? workspace : process.cwd();
 }
 module.exports = { run };
 

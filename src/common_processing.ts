@@ -228,8 +228,8 @@ export function listFiles(dir: PathOrFileDescriptor, deep: number, filter: strin
     const files = fs.readdirSync(dir.toString(), {withFileTypes: true});
     for (const file of files) {
         if (file.isDirectory()) {
-            listFiles(path.join(dir.toString(), file.name), deep, filter, resultList, deep_current++);
-        } else if (!filter || new RegExp(filter).test(file.name)) {
+            listFiles(path.join(dir.toString(), file.name), deep, filter, resultList, deep_current + 1);
+        } else if (file.isFile() && (!filter || new RegExp(filter).test(file.name))) {
             resultList.push(path.join(dir.toString(), file.name));
         }
     }
